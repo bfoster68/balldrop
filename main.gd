@@ -18,8 +18,12 @@ func _ready() -> void:
 	var vp_size := get_viewport().get_visible_rect().size
 	camera.position = vp_size / 2.0
 
-	await get_tree().create_timer(5).timeout
+	# Connect rather than await: if the player returns to the title screen
+	# before the timer fires, the connection is dropped with this node instead
+	# of resuming a coroutine on a freed instance.
+	get_tree().create_timer(5).timeout.connect(_spawn_emitters)
 
+func _spawn_emitters() -> void:
 	spawn_emitter("bell", Vector2(0.3, 0.2))
 	spawn_emitter("kick", Vector2(0.3, 0.6))
 	spawn_emitter("snare", Vector2(0.7, 0.2))
@@ -39,8 +43,10 @@ func _process(delta: float) -> void:
 		current_line.set_ends(p1, p2)
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_released("ui_cancel"):
-		get_tree().quit()
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		get_tree().change_scene_to_file("res://title.tscn")
+		return
 
 	if event is InputEventMouseButton:
 		if event.pressed and event.button_index == MOUSE_BUTTON_LEFT:

@@ -135,7 +135,8 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_fonts/font = SubResource("3")
 text = "
 draw lines: left mouse button
-erase lines: right mouse button"
+erase lines: right mouse button
+back to menu: esc"
 horizontal_alignment = 1
 vertical_alignment = 1
 
