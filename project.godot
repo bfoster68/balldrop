@@ -31,4 +31,5 @@ window/size/viewport_height=720
 [rendering]
 
 environment/defaults/default_environment="res://default_env.tres"
-quality/filters/msaa=3
+anti_aliasing/quality/msaa_2d=3
+viewport/hdr_2d=true

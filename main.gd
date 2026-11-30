@@ -35,7 +35,7 @@ func _process(delta: float) -> void:
 	last_mouse_pos = camera.get_global_mouse_position()
 	p2 = last_mouse_pos
 
-	if current_line != null:
+	if current_line != null and is_instance_valid(current_line):
 		current_line.set_ends(p1, p2)
 
 func _input(event: InputEvent) -> void:
@@ -51,7 +51,7 @@ func _input(event: InputEvent) -> void:
 			add_child(current_line)
 			current_line.set_ends(p1, p2)
 		elif event.button_index == MOUSE_BUTTON_LEFT:
-			if current_line != null and p1.distance_to(p2) < MIN_LINE_LENGTH:
+			if is_instance_valid(current_line) and p1.distance_to(p2) < MIN_LINE_LENGTH:
 				current_line.queue_free()
 			current_line = null
 		elif event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
@@ -59,7 +59,9 @@ func _input(event: InputEvent) -> void:
 
 func _delete_line_at(pos: Vector2) -> void:
 	for line in get_tree().get_nodes_in_group("line"):
-		if not is_instance_valid(line):
+		# Never delete the line currently being drawn: its endpoint sits under
+		# the cursor, so it would always match.
+		if not is_instance_valid(line) or line == current_line:
 			continue
 		var closest := Geometry2D.get_closest_point_to_segment(pos, line.a, line.b)
 		if pos.distance_to(closest) <= LINE_PICK_RADIUS:

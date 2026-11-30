@@ -13,14 +13,11 @@ var prevpos: Vector2 = Vector2.ZERO
 var sound: String = "bell" # Default; should be assigned dynamically as needed
 var notes: Array = [] # Make sure this is populated before running
 
-var colliders: Array = []
-
 @onready var spr = $spr
 @onready var parts = $parts
 
 func _ready():
 	prevpos = position
-	colliders = get_tree().get_nodes_in_group("line")
 
 	var goalcol: Color
 
@@ -51,30 +48,34 @@ func _physics_process(delta: float) -> void:
 	position += vel
 
 	# Collision with custom line segments.
-	# Iterates with an index so invalid entries can be pruned in-place
-	# rather than accumulating as dead weight across future frames.
-	var i := 0
-	while i < colliders.size():
-		var c = colliders[i]
-		if not is_instance_valid(c):
-			colliders.remove_at(i)
+	# The group is queried every tick (not cached) so balls already in flight
+	# collide with lines drawn after they spawned.
+	for c in get_tree().get_nodes_in_group("line"):
+		if not is_instance_valid(c) or c.is_queued_for_deletion():
 			continue
 
-		var p1 = c.a
-		var p2 = c.b
-		var norm = (p2 - p1).orthogonal().normalized()
+		var p1: Vector2 = c.a
+		var p2: Vector2 = c.b
+		# Skip degenerate (zero-length) segments, e.g. a line that was just
+		# started; normalizing a zero vector would break reflect().
+		if p1.distance_squared_to(p2) < 0.0001:
+			continue
+		var norm := (p2 - p1).orthogonal().normalized()
 
 		var coll = Geometry2D.segment_intersects_segment(prevpos, position, p1, p2)
 		if coll:
 			var speed := vel.length()
-			if speed > 1.0:
+			# Only audible hits play a sound and spawn a shockwave. A ball resting
+			# or sliding on a line collides nearly every tick; without this gate it
+			# would spawn ~60 shockwave nodes per second.
+			var audible := speed > 1.0
+			if audible:
 				var pitch := speed
 				if sound != "bell":
 					pitch *= 2
 
-				# Index safety check
 				if notes.size() > 0:
-					var index = clamp(round(pitch), 0, notes.size() - 1)
+					var index := clampi(roundi(pitch), 0, notes.size() - 1)
 					pitch = notes[index]
 					pitch += randf_range(-1, 1) * 0.002
 					AudioPlayer.play_at(sound, position, pitch)
@@ -89,10 +90,8 @@ func _physics_process(delta: float) -> void:
 			vel = (-vel.reflect(norm)).lerp(vel.slide(norm), 1.0 - RESTITUTION)
 			position = coll + norm * COLLISION_OFFSET
 
-			# Spawn shockwave
-			var shockwave = ShockwaveScene.instantiate()
-			shockwave.position = position
-			shockwave.modulate = spr.modulate
-			get_parent().add_child(shockwave)
-
-		i += 1
+			if audible:
+				var shockwave = ShockwaveScene.instantiate()
+				shockwave.position = position
+				shockwave.modulate = spr.modulate
+				get_parent().add_child(shockwave)
