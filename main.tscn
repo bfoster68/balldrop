@@ -1,7 +1,8 @@
-[gd_scene load_steps=12 format=3 uid="uid://g3hso8egk13d"]
+[gd_scene format=3 uid="uid://g3hso8egk13d"]
 
 [ext_resource type="Script" uid="uid://j4cnupkv5635" path="res://main.gd" id="1"]
 [ext_resource type="FontFile" uid="uid://ooclyr2gqa7j" path="res://fonts/WireOne.ttf" id="2"]
+[ext_resource type="PackedScene" path="res://menu.tscn" id="3"]
 
 [sub_resource type="Environment" id="1"]
 background_mode = 4
@@ -13,22 +14,6 @@ glow_levels/6 = 1.0
 glow_levels/7 = 1.0
 glow_intensity = 0.4
 glow_blend_mode = 1
-
-[sub_resource type="FontFile" id="2"]
-fallbacks = Array[Font]([ExtResource("2")])
-cache/0/16/0/ascent = 0.0
-cache/0/16/0/descent = 0.0
-cache/0/16/0/underline_position = 0.0
-cache/0/16/0/underline_thickness = 0.0
-cache/0/16/0/scale = 1.0
-
-[sub_resource type="FontFile" id="3"]
-fallbacks = Array[Font]([ExtResource("2")])
-cache/0/16/0/ascent = 0.0
-cache/0/16/0/descent = 0.0
-cache/0/16/0/underline_position = 0.0
-cache/0/16/0/underline_thickness = 0.0
-cache/0/16/0/scale = 1.0
 
 [sub_resource type="Animation" id="4"]
 resource_name = "fade_in"
@@ -123,7 +108,8 @@ dragger_visibility = 2
 modulate = Color(1, 1, 1, 0)
 layout_mode = 2
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_fonts/font = SubResource("2")
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 160
 text = "balldrop."
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -132,11 +118,12 @@ vertical_alignment = 1
 modulate = Color(1, 1, 1, 0)
 layout_mode = 2
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_fonts/font = SubResource("3")
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 60
 text = "
 draw lines: left mouse button
 erase lines: right mouse button
-back to menu: esc"
+menu: esc"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -156,3 +143,5 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.184314, 0.0901961, 0.0901961, 1)
+
+[node name="menu" parent="." instance=ExtResource("3")]

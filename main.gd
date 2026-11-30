@@ -18,10 +18,9 @@ func _ready() -> void:
 	var vp_size := get_viewport().get_visible_rect().size
 	camera.position = vp_size / 2.0
 
-	# Connect rather than await: if the player returns to the title screen
-	# before the timer fires, the connection is dropped with this node instead
-	# of resuming a coroutine on a freed instance.
-	get_tree().create_timer(5).timeout.connect(_spawn_emitters)
+	# Emitters appear after the intro logo has faded in. process_always=false
+	# so the countdown stops while the Esc menu has the game paused.
+	get_tree().create_timer(5, false).timeout.connect(_spawn_emitters)
 
 func _spawn_emitters() -> void:
 	spawn_emitter("bell", Vector2(0.3, 0.2))
@@ -42,12 +41,19 @@ func _process(delta: float) -> void:
 	if current_line != null and is_instance_valid(current_line):
 		current_line.set_ends(p1, p2)
 
-func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		get_viewport().set_input_as_handled()
-		get_tree().change_scene_to_file("res://title.tscn")
-		return
+func _notification(what: int) -> void:
+	# The Esc menu pauses the game.
+	if what == NOTIFICATION_PAUSED:
+		# The mouse-up that ends a line in progress would never reach us.
+		_finish_line()
+		# Hide the intro text (frozen mid-fade while paused) behind the menu.
+		$center.hide()
+	elif what == NOTIFICATION_UNPAUSED:
+		$center.show()
 
+# _unhandled_input (not _input) so clicks on the Esc menu's buttons never
+# start or erase lines. Esc itself is handled by the menu.
+func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			p1 = last_mouse_pos
@@ -57,19 +63,29 @@ func _input(event: InputEvent) -> void:
 			add_child(current_line)
 			current_line.set_ends(p1, p2)
 		elif event.button_index == MOUSE_BUTTON_LEFT:
-			if is_instance_valid(current_line) and p1.distance_to(p2) < MIN_LINE_LENGTH:
-				current_line.queue_free()
-			current_line = null
+			_finish_line()
 		elif event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 			_delete_line_at(last_mouse_pos)
 
+func _finish_line() -> void:
+	if is_instance_valid(current_line) and p1.distance_to(p2) < MIN_LINE_LENGTH:
+		current_line.queue_free()
+	current_line = null
+
 func _delete_line_at(pos: Vector2) -> void:
+	# Erase the line closest to the cursor (within LINE_PICK_RADIUS), so the
+	# intended line is picked where lines cross or run close together.
+	var best: Node = null
+	var best_dist := LINE_PICK_RADIUS
 	for line in get_tree().get_nodes_in_group("line"):
 		# Never delete the line currently being drawn: its endpoint sits under
 		# the cursor, so it would always match.
-		if not is_instance_valid(line) or line == current_line:
+		if not is_instance_valid(line) or line == current_line or line.is_queued_for_deletion():
 			continue
 		var closest := Geometry2D.get_closest_point_to_segment(pos, line.a, line.b)
-		if pos.distance_to(closest) <= LINE_PICK_RADIUS:
-			line.queue_free()
-			return
+		var dist := pos.distance_to(closest)
+		if dist <= best_dist:
+			best_dist = dist
+			best = line
+	if best:
+		best.queue_free()

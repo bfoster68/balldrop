@@ -9,7 +9,13 @@ Do you remember [BallDroppings](http://www.thaoh.net/BallDroppings/)? I decided 
 
 The idea is that there are multiple emitters on the screen that periodically spawn balls. When the balls touch a line, a sound is emitted. The kind of sound depends on the color of the ball, and the pitch of the sound depends on the velocity of the ball.
 
-You can draw lines by holding the left mouse button and erase them again by pressing the right mouse button.
+## Controls
+
+| Action | Input |
+|---|---|
+| Draw a line | Hold left mouse button and drag |
+| Erase a line | Right-click on it |
+| Menu (resume, options/resolution, quit) | Esc |
 
 You can get the executables [here](https://bauxite.itch.io/balldrop).
 
