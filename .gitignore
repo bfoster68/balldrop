@@ -6,3 +6,6 @@
 
 # Local Godot editor binaries
 Godot_4.72/
+
+# Files Claude sends back to the chat
+Claude outputs/

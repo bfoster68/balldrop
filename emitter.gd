@@ -45,14 +45,17 @@ func _on_ball_freed() -> void:
 func gen_notes() -> Array:
 	var notes: Array = []
 
-	seed(3) # consistent seeding
-	randi()
+	# Private generator with a fixed seed: every emitter gets the same scale
+	# without resetting Godot's global random number generator.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	rng.randi()
 
 	var base_pitch = 0.06
 
-	var note1 = randi() % 12
-	var note2 = randi() % 12
-	var note3 = randi() % 12
+	var note1 = rng.randi() % 12
+	var note2 = rng.randi() % 12
+	var note3 = rng.randi() % 12
 
 	notes.append(2 * base_pitch)
 	notes.append(pow(2, 1 + note1 / 12.0) * base_pitch)
