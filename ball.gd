@@ -2,7 +2,8 @@ extends Node2D
 
 # === Constants ===
 const GRAVITY: float = 20.0
-const MAX_Y: float = 2000.0
+# Balls are freed once they fall this far below the bottom of the visible area.
+const OFFSCREEN_MARGIN: float = 200.0
 const RESTITUTION: float = 0.8
 const COLLISION_OFFSET: float = 0.1
 const ShockwaveScene: PackedScene = preload("res://shockwave.tscn")
@@ -12,12 +13,18 @@ var vel: Vector2 = Vector2.ZERO
 var prevpos: Vector2 = Vector2.ZERO
 var sound: String = "bell" # Default; should be assigned dynamically as needed
 var notes: Array = [] # Make sure this is populated before running
+var max_y: float = 2000.0
 
 @onready var spr = $spr
 @onready var parts = $parts
 
 func _ready():
 	prevpos = position
+
+	# Visible area in world coordinates (accounts for the camera and stretch).
+	var vp := get_viewport()
+	var visible_rect := vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
+	max_y = visible_rect.end.y + OFFSCREEN_MARGIN
 
 	var goalcol: Color
 
@@ -38,7 +45,7 @@ func _ready():
 
 
 func _physics_process(delta: float) -> void:
-	if position.y > MAX_Y:
+	if position.y > max_y:
 		queue_free()
 		return
 
