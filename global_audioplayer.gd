@@ -28,10 +28,24 @@ func _ready() -> void:
 
 func play_at(sound_name: String, pos: Vector2, pitch: float) -> void:
 	var pool: Array = _pools.get(sound_name, [])
+	if pool.is_empty():
+		return
+
+	# Use a free voice if there is one. Otherwise steal the voice furthest
+	# through its sample (the quietest tail) rather than dropping the new hit:
+	# the bell sample rings for 6.6 s, longer at low pitch, so all 16 bell
+	# voices are often busy and dropping new hits lost ~30% of bell notes.
+	var chosen: AudioStreamPlayer2D = null
+	var furthest := -1.0
 	for player: AudioStreamPlayer2D in pool:
 		if not player.playing:
-			player.position = pos
-			player.pitch_scale = pitch
-			player.play()
-			return
-	# All slots busy — skip rather than allocate
+			chosen = player
+			break
+		var pos_in_sample := player.get_playback_position()
+		if pos_in_sample > furthest:
+			furthest = pos_in_sample
+			chosen = player
+
+	chosen.position = pos
+	chosen.pitch_scale = pitch
+	chosen.play()
