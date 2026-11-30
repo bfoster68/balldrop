@@ -1,7 +1,7 @@
 # balldrop.
-An experimental musical instrument, made with Godot 4.4.1.
+An experimental musical instrument, made with Godot 4.7.2.
 
-> **Requires Godot 4.4.1 or later — will not run in earlier versions.**
+> **Requires Godot 4.7.2 or later — will not run in earlier versions.**
 
 ![Demo](demo/demo.gif)
 
@@ -16,7 +16,7 @@ You can get the executables [here](https://bauxite.itch.io/balldrop).
 [Here's a video of it in action.](https://www.youtube.com/watch?v=yhKnGPcZmE4)
 
 # Credits
-Original project created by [Bauxitedev](https://github.com/Bauxitedev). This repository is a fork updated to run on Godot 4.4.1.
+Original project created by [Bauxitedev](https://github.com/Bauxitedev). This repository is a fork updated to run on Godot 4.7.2.
 
 # License
 The code is MIT (Copyright © 2019 Bauxitedev), the sound effects are CC0 (they were found on Freesound).
